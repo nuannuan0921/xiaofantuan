@@ -64,13 +64,24 @@ function calcDailyFood(weight, milkType, milkAmount) {
 function getAvailableFoods(monthAge, testedFoods, allergyFoods, isAllergyProne, preferences) {
   const allFoods = [];
   
+  // 如果用户没填试敏食物，用月龄对应的常见安全食物兜底
+  let foodList = testedFoods;
+  if (!testedFoods || testedFoods.length === 0) {
+    const fallback = [];
+    Object.keys(SAFE_FOODS).forEach(category => {
+      SAFE_FOODS[category].forEach(food => {
+        if (food.minMonth <= monthAge && food.allergyRisk !== 'high') {
+          fallback.push(food.name);
+        }
+      });
+    });
+    foodList = fallback;
+  }
+  
   Object.keys(SAFE_FOODS).forEach(category => {
     SAFE_FOODS[category].forEach(food => {
       if (food.minMonth > monthAge) return;
-      
-      // 检查是否在用户已试敏列表中
-      const isTested = testedFoods.includes(food.name);
-      if (!isTested && food.safe === false) return; // 正在试敏的食物不算安全
+      if (!foodList.includes(food.name)) return;
       
       // 检查是否过敏
       const isAllergic = allergyFoods.some(a => a.name === food.name);
@@ -82,7 +93,7 @@ function getAvailableFoods(monthAge, testedFoods, allergyFoods, isAllergyProne, 
       allFoods.push({
         ...food,
         category,
-        tested: isTested,
+        tested: true,
         disliked: isDisliked
       });
     });
@@ -124,6 +135,9 @@ function generatePlan(profile) {
   const standards = MONTH_AGE_STANDARDS[monthAge] || MONTH_AGE_STANDARDS[12];
   const foodCalc = calcDailyFood(profile.weight, profile.milkType, profile.milkAmount);
   const available = getAvailableFoods(monthAge, profile.testedFoods, profile.allergyFoods, profile.isAllergyProne, profile.dislikes);
+  
+  // 如果用户没填试敏食物，加提示
+  const noTestedFoods = !profile.testedFoods || profile.testedFoods.length === 0;
   
   // 分类食物
   const grains = available.filter(f => f.category === 'grains' && !f.disliked);
@@ -217,6 +231,9 @@ function generatePlan(profile) {
     });
   }
   notes.push('宝宝吃饱了或表现不吃了（扭头、闭嘴、推勺子），不要强喂。');
+  if (noTestedFoods) {
+    notes.push('您未填写已试敏食物，计划基于该月龄常见安全食物生成。建议根据宝宝实际试敏情况更新，计划会更精准。');
+  }
   if (profile.isAllergyProne) {
     notes.push('宝宝为过敏体质，已按敏宝标准配置：排除高风险食物，试敏间隔延长。');
   }
@@ -233,7 +250,7 @@ function generatePlan(profile) {
     notes,
     substitutions,
     availableFoods: available,
-    testedCount: profile.testedFoods.length,
+    testedCount: profile.testedFoods ? profile.testedFoods.length : 0,
     nextTestFoods: ROADMAP.filter(r => monthAge >= r.minMonth && r.status !== 'testing').slice(0, 3)
   };
 }
@@ -409,8 +426,17 @@ document.addEventListener('DOMContentLoaded', function() {
     hint.style.display = this.value ? 'block' : 'none';
   });
   
-  // 已试敏食物勾选
-  renderTestedFoods();
+  // 已试敏食物动态添加
+  document.getElementById('btn-add-tested').addEventListener('click', function() {
+    const container = document.getElementById('tested-list');
+    const div = document.createElement('div');
+    div.className = 'dislike-item';
+    div.innerHTML = `
+      <input type="text" placeholder="食物名称" class="tested-food-name" list="food-list">
+      <button type="button" class="btn-remove" onclick="this.parentElement.remove()">删除</button>
+    `;
+    container.appendChild(div);
+  });
   
   // 过敏食物动态添加
   let allergyCount = 0;
@@ -542,33 +568,6 @@ document.addEventListener('DOMContentLoaded', function() {
   updateMembershipDisplay();
 });
 
-// ===== 渲染已试敏食物勾选 =====
-function renderTestedFoods() {
-  const container = document.getElementById('tested-foods');
-  if (!container) return;
-  
-  const categories = [
-    { key: 'grains', label: '碳水主食', foods: SAFE_FOODS.grains },
-    { key: 'vegetables', label: '蔬菜（叶菜）', foods: SAFE_FOODS.vegetables },
-    { key: 'roots', label: '根茎类', foods: SAFE_FOODS.roots },
-    { key: 'proteins', label: '蛋白质肉类', foods: SAFE_FOODS.proteins },
-    { key: 'fruits', label: '水果', foods: SAFE_FOODS.fruits },
-    { key: 'others', label: '其他', foods: SAFE_FOODS.others }
-  ];
-  
-  let html = '';
-  categories.forEach(cat => {
-    html += '<div class="food-category"><div class="food-category-title">' + cat.label + '</div><div class="food-checkboxes">';
-    cat.foods.forEach(food => {
-      const safeLabel = food.safe === false ? ' <span class="testing-tag">试敏中</span>' : '';
-      html += '<label class="food-checkbox"><input type="checkbox" value="' + food.name + '" class="tested-food-check">' + food.name + safeLabel + '</label>';
-    });
-    html += '</div></div>';
-  });
-  
-  container.innerHTML = html;
-}
-
 // ===== 收集表单数据 =====
 function collectProfile() {
   const birthDate = document.getElementById('input-birthdate').value;
@@ -602,8 +601,9 @@ function collectProfile() {
   
   // 收集已试敏食物
   const testedFoods = [];
-  document.querySelectorAll('.tested-food-check:checked').forEach(cb => {
-    testedFoods.push(cb.value);
+  document.querySelectorAll('.tested-food-name').forEach(input => {
+    const val = input.value.trim();
+    if (val) testedFoods.push(val);
   });
   
   // 收集过敏食物

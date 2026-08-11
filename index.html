@@ -195,7 +195,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
       <div class="feature-card">
         <div class="feature-icon">🛡️</div>
         <div class="feature-title">过敏原检测</div>
-        <div class="feature-desc">蛋黄黑芝麻不同天、冲突食物自动排除</div>
+        <div class="feature-desc">自动排除冲突食物搭配</div>
       </div>
       <div class="feature-card">
         <div class="feature-icon">📋</div>
@@ -322,9 +322,10 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     
     <!-- 已试敏食物 -->
     <div class="form-section">
-      <h3>已试敏安全食物 <span class="required">*</span></h3>
-      <div class="form-hint" style="margin-bottom:10px;color:#e65100">请尽量填写完整，遗漏的食物会影响推荐准确性。没吃过的不用勾选，吃过的都要勾选。</div>
-      <div id="tested-foods"></div>
+      <h3>已试敏安全食物</h3>
+      <div class="form-hint" style="margin-bottom:10px;color:#e65100">请填写宝宝已经试敏成功的安全食物，吃过的都填上。没吃过的不用填，一种没吃过也可以不填。</div>
+      <div id="tested-list"></div>
+      <button type="button" class="btn-add" id="btn-add-tested">+ 添加已试敏食物</button>
     </div>
     
     <!-- 过敏食物 -->
@@ -441,7 +442,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   <div class="guide-section">
     <h3>核心亮点</h3>
     <ul>
-      <li><b>过敏原搭配自动检测：</b>蛋黄和黑芝麻永远不会出现在同一天（过敏原负荷叠加，7/29实证确认）</li>
+      <li><b>冲突食物自动排除：</b>系统会自动排除不宜同天食用的食物搭配</li>
       <li><b>个性化辅食量计算：</b>根据宝宝体重+奶量用热量公式算每日辅食克数，不是一刀切</li>
       <li><b>奶量不确定也能用：</b>母乳奶量不确定时按体重估算，并提示酌情增减</li>
       <li><b>食物偏好智能替代：</b>不爱吃的食物自动找同营养替代食材</li>
