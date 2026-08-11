@@ -4,7 +4,7 @@
 let appState = {
   activated: false,
   membership: 'free',
-  freeGenerationsLeft: 3,
+  freeGenerationsLeft: 1,
   babyProfile: null,
   hasReset: false,
   generationsUsed: 0
@@ -297,7 +297,7 @@ function findSubstitute(dislikedFood, availableFoods) {
   return substitute;
 }
 
-// ===== 5.5 未知食物检测与反馈收集 =====
+// ===== 5.5 未知食物检测 =====
 function detectUnknownFoods(testedFoods, allergyFoods) {
   const unknownTested = [];
   const unknownAllergy = [];
@@ -342,7 +342,7 @@ function showUnknownFoodPrompt(unknownInfo) {
   let msg = '您输入的以下食物暂不在食物库中，已按通用规则排入计划：\n';
   if (testedNames) msg += '\n已试敏食物：' + testedNames;
   if (allergyNames) msg += '\n过敏食物：' + allergyNames;
-  msg += '\n\n这些食物已正常加入辅食计划。如需帮助完善食物库，可点击"反馈建议"提交。';
+  msg += '\n\n这些食物已正常加入辅食计划。';
 
   // 在结果页显示提示
   setTimeout(() => {
@@ -352,32 +352,9 @@ function showUnknownFoodPrompt(unknownInfo) {
       promptEl.innerHTML = '<div style="padding:12px;background:#FFF5E0;border:2px solid #FFE5B4;border-radius:10px;margin-bottom:12px">' +
         '<div style="font-size:13px;color:#b8860b;font-weight:600;margin-bottom:6px">📢 食物库更新提示</div>' +
         '<div style="font-size:12px;color:#9a8a7a;line-height:1.6">' + msg.replace(/\n/g, '<br>') + '</div>' +
-        '<button class="btn btn-secondary" style="margin-top:8px;font-size:12px;padding:6px 16px" onclick="openFeedbackForm()">去反馈</button>' +
         '</div>';
     }
   }, 500);
-}
-
-// 打开反馈表单
-function openFeedbackForm() {
-  const modal = document.getElementById('feedback-modal');
-  const formArea = document.getElementById('feedback-form-area');
-  const linkArea = document.getElementById('feedback-link-area');
-
-  if (formArea && linkArea) {
-    formArea.style.display = 'block';
-    linkArea.style.display = 'none';
-
-    // 预填未知食物
-    const collected = JSON.parse(localStorage.getItem('xft_unknown_foods') || '[]');
-    if (collected.length > 0) {
-      const foodList = collected.map(c => c.name).join('、');
-      const foodInput = document.getElementById('feedback-food-name');
-      if (foodInput) foodInput.value = foodList;
-    }
-  }
-
-  modal.style.display = 'flex';
 }
 
 // ===== 6. 辅食计划生成引擎 =====
@@ -591,6 +568,15 @@ function loadState() {
     const data = JSON.parse(saved);
     appState = { ...appState, ...data };
   }
+  // 版本更新：免费体验从3次改为1次，未激活用户重置
+  const savedVersion = localStorage.getItem('xft_version');
+  if (savedVersion !== '1.1') {
+    if (!appState.activated && appState.generationsUsed === 0) {
+      appState.freeGenerationsLeft = 1;
+    }
+    localStorage.setItem('xft_version', '1.1');
+  }
+  saveState();
 }
 
 // ===== 9. 自动联想组件 =====
@@ -766,18 +752,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 开始使用
   document.getElementById('btn-start').addEventListener('click', function() {
-    if (appState.activated) {
-      showPage('page-input');
-    } else {
-      // 未激活用户先去免费体验（3次）
-      showPage('page-input');
+    if (!appState.activated && appState.freeGenerationsLeft === 0) {
+      showPage('page-upgrade');
+      updatePricingDisplay();
+      return;
     }
+    showPage('page-input');
   });
 
-  // 已激活直接进入输入
-  if (appState.activated) {
-    updateHomeDisplay();
-  }
+  // 更新首页按钮显示
+  updateHomeDisplay();
 
   // 出生日期自动算月龄
   document.getElementById('input-birthdate').addEventListener('change', function() {
@@ -857,16 +841,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const profile = collectProfile();
     if (!profile) return;
 
-    if (appState.freeGenerationsLeft === 0 && appState.membership === 'free') {
-      alert('免费生成次数已用完，请升级会员继续使用');
-      showPage('page-upgrade');
-      updatePricingDisplay();
-      return;
-    }
-    if (appState.freeGenerationsLeft === 0 && appState.membership === 'trial') {
-      alert('3次体验已用完，升级月会员继续使用，只要12.9元！');
-      showPage('page-upgrade');
-      updatePricingDisplay();
+    if (appState.freeGenerationsLeft === 0 && (appState.membership === 'free' || appState.membership === 'trial')) {
+      document.getElementById('upgrade-modal').style.display = 'flex';
       return;
     }
 
@@ -889,7 +865,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    // 检测未知食物并收集反馈
+    // 检测未知食物
     const unknownInfo = detectUnknownFoods(profile.testedFoods, profile.allergyFoods);
     if (unknownInfo.hasUnknown) {
       collectUnknownFoodFeedback(unknownInfo);
@@ -941,60 +917,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // 反馈按钮 - 显示表单
-  document.getElementById('btn-feedback').addEventListener('click', function() {
-    const formArea = document.getElementById('feedback-form-area');
-    const linkArea = document.getElementById('feedback-link-area');
-    if (formArea) formArea.style.display = 'block';
-    if (linkArea) linkArea.style.display = 'none';
-    document.getElementById('feedback-modal').style.display = 'flex';
+  // 升级弹窗按钮
+  document.getElementById('btn-upgrade-now').addEventListener('click', function() {
+    document.getElementById('upgrade-modal').style.display = 'none';
+    showPage('page-upgrade');
+    updatePricingDisplay();
   });
 
-  // 关于页的反馈按钮
-  const btnFeedbackAbout = document.getElementById('btn-feedback-about');
-  if (btnFeedbackAbout) {
-    btnFeedbackAbout.addEventListener('click', function(e) {
-      e.preventDefault();
-      const formArea = document.getElementById('feedback-form-area');
-      const linkArea = document.getElementById('feedback-link-area');
-      if (formArea) formArea.style.display = 'block';
-      if (linkArea) linkArea.style.display = 'none';
-      document.getElementById('feedback-modal').style.display = 'flex';
-    });
-  }
-
-  // 关闭反馈弹窗
-  document.getElementById('btn-close-feedback').addEventListener('click', function() {
-    document.getElementById('feedback-modal').style.display = 'none';
-  });
-
-  // 提交反馈
-  document.getElementById('btn-submit-feedback').addEventListener('click', function() {
-    const foodName = document.getElementById('feedback-food-name').value.trim();
-    const category = document.getElementById('feedback-food-category').value;
-    const babyAge = document.getElementById('feedback-baby-age').value.trim();
-    const notes = document.getElementById('feedback-notes').value.trim();
-
-    if (!foodName) {
-      alert('请填写食物名称');
-      return;
-    }
-
-    // 保存到localStorage
-    let feedbackList = JSON.parse(localStorage.getItem('xft_feedback_list') || '[]');
-    feedbackList.push({
-      foodName, category, babyAge, notes,
-      time: new Date().toISOString()
-    });
-    localStorage.setItem('xft_feedback_list', JSON.stringify(feedbackList));
-
-    // 构建腾讯问卷链接（作者需替换为自己的问卷URL）
-    // 腾讯问卷支持URL参数预填：https://wj.qq.com/s/问卷ID?food=xxx
-    var surveyUrl = 'https://wj.qq.com/s/YOUR_SURVEY_ID?food=' + encodeURIComponent(foodName) + '&category=' + encodeURIComponent(category) + '&age=' + encodeURIComponent(babyAge) + '&notes=' + encodeURIComponent(notes);
-
-    alert('反馈已记录！即将跳转到问卷页面完成提交。');
-    window.open(surveyUrl, '_blank');
-    document.getElementById('feedback-modal').style.display = 'none';
+  document.getElementById('btn-upgrade-later').addEventListener('click', function() {
+    document.getElementById('upgrade-modal').style.display = 'none';
   });
 
   updateMembershipDisplay();
@@ -1214,7 +1145,11 @@ function updateMembershipDisplay() {
   if (!el) return;
 
   if (!appState.activated) {
-    el.innerHTML = '<span class="membership-badge free">未激活</span>';
+    if (appState.freeGenerationsLeft > 0) {
+      el.innerHTML = '<span class="membership-badge free">免费体验（剩余' + appState.freeGenerationsLeft + '次）</span>';
+    } else {
+      el.innerHTML = '<span class="membership-badge free">体验已用完</span>';
+    }
     return;
   }
 
@@ -1230,7 +1165,14 @@ function updateMembershipDisplay() {
 
 function updateHomeDisplay() {
   const homeBtn = document.getElementById('btn-start');
-  if (appState.activated) {
-    homeBtn.textContent = appState.babyProfile ? '生成辅食计划' : '填写宝宝信息';
+  if (!homeBtn) return;
+  if (!appState.activated) {
+    if (appState.freeGenerationsLeft > 0) {
+      homeBtn.textContent = '免费生成辅食计划（剩余' + appState.freeGenerationsLeft + '次）';
+    } else {
+      homeBtn.textContent = '升级会员继续使用';
+    }
+    return;
   }
+  homeBtn.textContent = appState.babyProfile ? '生成辅食计划' : '填写宝宝信息';
 }

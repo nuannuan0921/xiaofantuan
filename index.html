@@ -163,17 +163,15 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
 .guide-section p,.guide-section li{font-size:14px;color:#6a5a4a;margin-bottom:8px}
 .guide-section ol,.guide-section ul{padding-left:20px}
 
-/* ===== 反馈弹窗 ===== */
+/* ===== 弹窗 ===== */
 .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:200;justify-content:center;align-items:center}
 .modal-box{background:#fff;border-radius:16px;padding:30px;max-width:400px;width:90%;text-align:center}
 .modal-box h3{color:#E87A5D;margin-bottom:16px}
 .modal-box .btn{margin:6px}
-.feedback-option{display:block;padding:14px;margin:8px 0;background:#FFF9F0;border:2px solid #FFE5E0;border-radius:10px;cursor:pointer;text-decoration:none;color:#6a5a4a;font-size:14px;transition:all 0.2s}
-.feedback-option:hover{background:#FFF0F0;border-color:#FFB5BA}
 
 /* ===== 打印样式 ===== */
 @media print{
-  .navbar,.page:not(.active),.modal-overlay,#btn-print,#btn-regenerate,#btn-feedback,.nav-right{display:none!important}
+  .navbar,.page:not(.active),.modal-overlay,#btn-print,#btn-regenerate,.nav-right{display:none!important}
   .page{max-width:100%;padding:0}
   body{background:#fff;font-size:12px}
   .result-header{background:#FFB5BA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -220,7 +218,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
 <div class="page active" id="page-home">
   <div class="hero">
     <h1 class="hero-title">小饭团辅食</h1>
-    <p class="hero-subtitle">基于9个月实战喂养经验 + 权威指南，为宝宝生成个性化辅食搭配参考</p>
+    <p class="hero-subtitle">基于9个月实战喂养经验 + 权威指南，为宝宝生成个性化辅食搭配参考<br>首次免费体验，填写宝宝信息即可生成7天辅食计划</p>
     
     <div class="hero-features">
       <div class="feature-card">
@@ -260,7 +258,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     
     <table class="pricing-table">
       <tr><th>项目</th><th>价格</th><th>说明</th></tr>
-      <tr><td>免费版</td><td>¥0</td><td>在线查看示例，不可生成</td></tr>
+      <tr><td>免费版</td><td>¥0</td><td>免费体验1次生成</td></tr>
       <tr><td>3次体验</td><td>¥1.99</td><td>3次AI定制辅食方案，极低门槛尝鲜</td></tr>
       <tr><td>月会员</td><td>¥12.9/月</td><td>约每天4毛钱，心理无负担</td></tr>
       <tr style="background:#FFF0E0"><td>季度会员 ⭐</td><td>¥29.9/季</td><td>折合¥9.9/月，省23%，主推款</td></tr>
@@ -530,7 +528,6 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   <div style="text-align:center;padding:20px 0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
     <button class="btn btn-primary" id="btn-print">下载PDF / 打印</button>
     <button class="btn btn-secondary" id="btn-regenerate">重新生成</button>
-    <button class="btn btn-secondary" id="btn-feedback">反馈建议</button>
   </div>
 </div>
 
@@ -545,10 +542,8 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   <div class="guide-section">
     <h3>怎么用</h3>
     <ol>
-      <li><b>激活会员码：</b>在闲鱼拍下后获取激活码，输入后解锁对应权益</li>
-      <li><b>填写宝宝信息：</b>出生日期、体重身高、奶量、已试敏食物、过敏食物、健康状况等</li>
-      <li><b>生成辅食计划：</b>点击"生成本周辅食计划"，3秒出一份个性化7天辅食表</li>
-      <li><b>下载PDF：</b>付费会员可下载PDF，打印贴冰箱上（带"小饭团辅食"水印）</li>
+      <li><b>免费体验：</b>填写宝宝信息，免费生成1次辅食计划</li>
+      <li><b>升级会员：</b>体验满意后升级会员，解锁无限生成+PDF下载</li>
       <li><b>每周生成：</b>每周来生成一次新计划，系统自动追踪试敏进度</li>
     </ol>
   </div>
@@ -569,7 +564,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     <h3>会员机制</h3>
     <table class="pricing-table">
       <tr><th>项目</th><th>价格</th><th>权益</th></tr>
-      <tr><td>免费版</td><td>¥0</td><td>查看示例，不可生成计划</td></tr>
+      <tr><td>免费版</td><td>¥0</td><td>免费体验1次生成</td></tr>
       <tr><td>3次体验</td><td>¥1.99</td><td>3次生成，在线查看，不可下载PDF</td></tr>
       <tr><td>月会员</td><td>¥12.9/月</td><td>无限生成 + PDF下载</td></tr>
       <tr><td>季度会员 ⭐</td><td>¥29.9/季</td><td>无限生成 + PDF下载（主推）</td></tr>
@@ -619,16 +614,9 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   </div>
   
   <div class="guide-section">
-    <h3>反馈与建议</h3>
-    <p>如果您有任何问题、建议或反馈，欢迎通过以下方式联系：</p>
-    <div style="margin-top:12px">
-      <a class="feedback-option" href="#" id="btn-feedback-about">
-        📝 提交反馈建议
-      </a>
-      <a class="feedback-option" href="#">
-        💬 联系作者（微信客服）
-      </a>
-    </div>
+    <h3>问题反馈</h3>
+    <p>如有任何问题或建议，请点击「升级会员」，添加开发者微信反馈（无费用产生）。</p>
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="showPage('page-upgrade');updatePricingDisplay()">去升级会员页</button>
   </div>
   
   <div class="guide-section" style="text-align:center">
@@ -637,48 +625,20 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   </div>
 </div>
 
-<!-- ===== 反馈弹窗 ===== -->
-<div class="modal-overlay" id="feedback-modal">
-  <div class="modal-box" style="max-width:460px;text-align:left">
-    <h3 style="text-align:center">反馈与建议</h3>
-    
-    <!-- 反馈表单区 -->
-    <div id="feedback-form-area">
-      <div class="form-group">
-        <label class="form-label">食物名称</label>
-        <input type="text" class="form-input" id="feedback-food-name" placeholder="如：折耳根（多个食物用顿号分隔）">
+<!-- ===== 升级提示弹窗 ===== -->
+<div class="modal-overlay" id="upgrade-modal">
+  <div class="modal-box" style="max-width:360px">
+    <div style="font-size:48px;text-align:center;margin-bottom:8px">🍼</div>
+    <h3 style="text-align:center">体验次数已用完</h3>
+    <p style="text-align:center;font-size:14px;color:#9a8a7a;margin:12px 0 20px">升级会员后可无限生成辅食计划<br>还能下载PDF打印贴冰箱上</p>
+    <div style="background:#FFF9F0;border-radius:10px;padding:14px;margin-bottom:16px;text-align:center">
+      <div style="font-size:13px;color:#6a5a4a">
+        <span style="color:#E87A5D;font-weight:700;font-size:16px">月会员¥12.9</span> 起
+        <span style="font-size:12px;color:#bbb;margin-left:8px">约每天4毛钱</span>
       </div>
-      <div class="form-group">
-        <label class="form-label">食物类别（选填）</label>
-        <select class="form-select" id="feedback-food-category">
-          <option value="">不确定</option>
-          <option value="蔬菜">蔬菜</option>
-          <option value="根茎类">根茎类</option>
-          <option value="水果">水果</option>
-          <option value="主食">主食</option>
-          <option value="蛋白质肉类">蛋白质肉类</option>
-          <option value="其他">其他</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">宝宝月龄</label>
-        <input type="text" class="form-input" id="feedback-baby-age" placeholder="如：9个月">
-      </div>
-      <div class="form-group">
-        <label class="form-label">补充说明（选填）</label>
-        <textarea class="form-input" id="feedback-notes" rows="3" placeholder="如：宝宝吃了没有过敏，做法是蒸泥..." style="resize:vertical"></textarea>
-      </div>
-      <button class="btn btn-primary" id="btn-submit-feedback" style="width:100%;margin-top:8px">提交反馈</button>
-      <p style="font-size:11px;color:#bbb;text-align:center;margin-top:8px">提交后会跳转问卷页面完成提交，您的反馈帮助完善食物库</p>
     </div>
-    
-    <!-- 快捷链接区 -->
-    <div id="feedback-link-area" style="display:none">
-      <a class="feedback-option" href="#" id="link-survey">📝 填写反馈问卷</a>
-      <a class="feedback-option" href="#" id="link-wechat">💬 联系作者（微信客服）</a>
-    </div>
-    
-    <button class="btn btn-secondary" id="btn-close-feedback" style="margin-top:12px;width:100%">关闭</button>
+    <button class="btn btn-primary" id="btn-upgrade-now" style="width:100%;font-size:16px;margin-bottom:8px">去升级会员</button>
+    <button class="btn btn-secondary" id="btn-upgrade-later" style="width:100%">下次再说</button>
   </div>
 </div>
 
@@ -694,11 +654,10 @@ if (window.location.hash === '#admin') {
   adminDiv.style.maxWidth = '900px';
   adminDiv.style.margin = '0 auto';
   adminDiv.style.padding = '20px';
-  adminDiv.innerHTML = '<h2 style="color:#E87A5D;margin-bottom:16px">管理后台 - 反馈收集</h2>';
+  adminDiv.innerHTML = '<h2 style="color:#E87A5D;margin-bottom:16px">管理后台 - 未知食物记录</h2>';
   
   // 未知食物
   var unknown = JSON.parse(localStorage.getItem('xft_unknown_foods') || '[]');
-  var feedback = JSON.parse(localStorage.getItem('xft_feedback_list') || '[]');
   
   adminDiv.innerHTML += '<div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0">' +
     '<h3 style="color:#E87A5D;margin-bottom:10px">未知食物记录（' + unknown.length + '条）</h3>';
@@ -713,36 +672,7 @@ if (window.location.hash === '#admin') {
   }
   adminDiv.innerHTML += '</div>';
   
-  // 反馈表单
-  adminDiv.innerHTML += '<div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0">' +
-    '<h3 style="color:#E87A5D;margin-bottom:10px">反馈提交记录（' + feedback.length + '条）</h3>';
-  if (feedback.length === 0) {
-    adminDiv.innerHTML += '<p style="color:#bbb">暂无记录</p>';
-  } else {
-    adminDiv.innerHTML += '<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">食物</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">类别</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">月龄</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">说明</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">时间</th></tr>';
-    feedback.forEach(function(item) {
-      adminDiv.innerHTML += '<tr><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + item.foodName + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.category || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.babyAge || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.notes || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + new Date(item.time).toLocaleString() + '</td></tr>';
-    });
-    adminDiv.innerHTML += '</table>';
-  }
-  adminDiv.innerHTML += '</div>';
-  
-  // 导出按钮
-  adminDiv.innerHTML += '<button onclick="exportFeedback()" style="padding:10px 20px;background:#FFB5BA;color:#fff;border:none;border-radius:8px;cursor:pointer">导出全部反馈（JSON）</button>';
-  
   document.body.insertBefore(adminDiv, document.querySelector('script'));
-  
-  window.exportFeedback = function() {
-    var data = {
-      unknownFoods: JSON.parse(localStorage.getItem('xft_unknown_foods') || '[]'),
-      feedback: JSON.parse(localStorage.getItem('xft_feedback_list') || '[]')
-    };
-    var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'xiaofantuan_feedback_' + new Date().toISOString().slice(0,10) + '.json';
-    a.click();
-  };
 }
 </script>
 </body>
