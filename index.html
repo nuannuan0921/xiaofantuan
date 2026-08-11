@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小饭团辅食 - 个性化辅食搭配参考工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;background:#FFF9F0;color:#4a3a2a;line-height:1.7;font-size:15px}
+
+/* ===== 导航栏 ===== */
+.navbar{background:#fff;border-bottom:2px solid #FFB5BA;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(255,181,186,0.15)}
+.nav-left{display:flex;align-items:center;gap:8px;cursor:pointer}
+.logo-icon{width:36px;height:36px;background:#FFB5BA;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:18px;font-weight:700;color:#E87A5D}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-link{color:#8a6a5a;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:20px;transition:all 0.2s}
+.nav-link:hover{background:#FFF0F0;color:#E87A5D}
+.nav-link.active{background:#FFB5BA;color:#fff}
+
+/* ===== 页面 ===== */
+.page{display:none;max-width:900px;margin:0 auto;padding:20px}
+.page.active{display:block}
+
+/* ===== 首页 ===== */
+.hero{text-align:center;padding:40px 20px}
+.hero-title{font-size:28px;color:#E87A5D;margin-bottom:12px;font-weight:700}
+.hero-subtitle{font-size:15px;color:#9a8a7a;margin-bottom:30px}
+.hero-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:30px 0}
+.feature-card{background:#fff;border-radius:12px;padding:20px;text-align:center;border:2px solid #FFE5E0}
+.feature-icon{font-size:28px;margin-bottom:8px}
+.feature-title{font-size:14px;font-weight:600;color:#E87A5D;margin-bottom:4px}
+.feature-desc{font-size:12px;color:#aaa}
+.btn{display:inline-block;padding:12px 32px;border-radius:30px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s}
+.btn-primary{background:linear-gradient(135deg,#FFB5BA 0%,#FF9BA0 100%);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,181,186,0.4)}
+.btn-secondary{background:#FFE5B4;color:#8a6a3a}
+.btn-secondary:hover{background:#FFD99A}
+.btn-locked{background:#ddd;color:#999}
+
+/* ===== 激活码页 ===== */
+.activate-box{background:#fff;border-radius:12px;padding:30px;margin:20px 0;border:2px solid #FFE5E0}
+.activate-box h2{color:#E87A5D;margin-bottom:16px;font-size:18px}
+.code-input{width:100%;padding:12px 16px;border:2px solid #FFB5BA;border-radius:8px;font-size:16px;letter-spacing:2px;margin-bottom:12px}
+.code-input:focus{outline:none;border-color:#E87A5D}
+.msg{padding:10px 16px;border-radius:8px;font-size:14px;margin-top:12px;display:none}
+.msg-success{background:#B5E5BA;color:#2e7d32}
+.msg-error{background:#FFB5BA;color:#c62828}
+.pricing-table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+.pricing-table th{background:#FFB5BA;color:#fff;padding:10px;text-align:center}
+.pricing-table td{padding:10px;text-align:center;border-bottom:1px solid #FFE5E0}
+.pricing-table tr:nth-child(even) td{background:#FFF9F0}
+
+/* ===== 输入表单 ===== */
+.form-section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0}
+.form-section h3{color:#E87A5D;font-size:16px;margin-bottom:12px;padding-left:8px;border-left:3px solid #FFB5BA}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:14px;color:#6a5a4a;margin-bottom:6px;font-weight:600}
+.form-label .required{color:#E87A5D}
+.form-hint{font-size:12px;color:#bbb;margin-top:4px}
+.form-input,.form-select{width:100%;padding:10px 14px;border:1px solid #E0D0C0;border-radius:8px;font-size:14px;background:#FFFDF8}
+.form-input:focus,.form-select:focus{outline:none;border-color:#FFB5BA}
+.radio-group{display:flex;gap:16px;flex-wrap:wrap}
+.radio-label{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border:1px solid #E0D0C0;border-radius:20px;cursor:pointer;font-size:14px}
+.radio-label input{margin:0}
+.radio-label:hover{background:#FFF0F0}
+.age-display{font-size:14px;color:#E87A5D;font-weight:600;margin-top:6px;display:none}
+.age-display.show{display:block}
+.age-display.warn{color:#e65100}
+
+/* 食物勾选 */
+.food-category{margin-bottom:12px}
+.food-category-title{font-size:13px;font-weight:600;color:#8a6a5a;margin-bottom:6px}
+.food-checkboxes{display:flex;flex-wrap:wrap;gap:8px}
+.food-checkbox{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;background:#FFF9F0;border:1px solid #E0D0C0;border-radius:6px;font-size:13px;cursor:pointer}
+.food-checkbox input{margin:0}
+.food-checkbox:has(input:checked){background:#B5E5BA;border-color:#4caf50}
+.testing-tag{font-size:10px;background:#FFE5B4;padding:1px 5px;border-radius:4px;color:#b8860b}
+
+/* 过敏/偏好动态项 */
+.allergy-item,.dislike-item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.allergy-item input,.dislike-item input{flex:1}
+.allergy-item select{width:120px}
+.btn-remove{padding:6px 10px;background:#FFB5BA;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap}
+.btn-add{padding:8px 16px;background:#FFE5B4;color:#8a6a3a;border:none;border-radius:8px;cursor:pointer;font-size:13px}
+.btn-add:hover{background:#FFD99A}
+
+/* ===== 结果页 ===== */
+.result-header{background:linear-gradient(135deg,#FFB5BA 0%,#FF9BA0 100%);color:#fff;padding:20px;border-radius:12px;margin-bottom:16px}
+.result-header h2{font-size:20px;margin-bottom:8px}
+.result-baby-info{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.result-baby-info span{background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:20px}
+.amount-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.amount-card{background:#fff;border-radius:10px;padding:14px;text-align:center;border:2px solid #FFE5E0}
+.amount-label{font-size:12px;color:#aaa;margin-bottom:4px}
+.amount-value{font-size:20px;font-weight:700;color:#E87A5D}
+.plan-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13px}
+.plan-table th{background:#FFB5BA;color:#fff;padding:8px 6px;font-size:12px;text-align:center}
+.plan-table td{padding:8px 6px;text-align:center;border-bottom:1px solid #FFF0F0;font-size:12px}
+.plan-table tr:nth-child(even) td{background:#FFF9F0}
+.plan-table .day-col{font-weight:600;color:#E87A5D}
+.plan-table .meat-cell{color:#2e7d32;font-weight:600}
+.plan-table .egg-cell{color:#b8860b}
+.plan-table .note-col{font-size:11px;color:#aaa;text-align:left;max-width:100px}
+.amount-note{font-size:10px;color:#bbb}
+.notes-list{margin:12px 0;padding-left:0;list-style:none}
+.notes-list li{padding:6px 0 6px 20px;position:relative;font-size:13px;color:#6a5a4a}
+.notes-list li::before{content:"\26a0";position:absolute;left:0;font-size:14px}
+.tips-section{margin-top:16px;padding-top:12px;border-top:1px dashed #E0D0C0}
+.tips-section h4{color:#E87A5D;font-size:14px;margin-bottom:8px}
+.rule-text{font-size:13px;color:#6a5a4a;padding:8px 12px;background:#FFF9F0;border-radius:8px}
+.sources-list{list-style:none;padding-left:0}
+.sources-list li{padding:4px 0;font-size:12px;color:#9a8a7a}
+.disclaimer{font-size:11px;color:#bbb;padding:12px;background:#FFF5F0;border-radius:8px;margin-top:12px;line-height:1.6}
+.watermark{text-align:center;font-size:12px;color:#E0D0C0;padding:8px;margin-top:8px;border-top:1px dashed #E0D0C0}
+
+/* ===== 会员标签 ===== */
+.membership-badge{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;color:#fff}
+.membership-badge.free{background:#ccc}
+.membership-badge.trial{background:#FFE5B4;color:#8a6a3a}
+.membership-badge.monthly{background:#B5D8F5;color:#1565C0}
+.membership-badge.quarterly{background:#B5E5BA;color:#2e7d32}
+.membership-badge.halfyear{background:#D5B5E5;color:#6A1B9A}
+
+/* ===== 使用说明页 ===== */
+.guide-section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0}
+.guide-section h3{color:#E87A5D;margin-bottom:10px;font-size:16px}
+.guide-section p,.guide-section li{font-size:14px;color:#6a5a4a;margin-bottom:8px}
+.guide-section ol,.guide-section ul{padding-left:20px}
+
+/* ===== 反馈弹窗 ===== */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:200;justify-content:center;align-items:center}
+.modal-box{background:#fff;border-radius:16px;padding:30px;max-width:400px;width:90%;text-align:center}
+.modal-box h3{color:#E87A5D;margin-bottom:16px}
+.modal-box .btn{margin:6px}
+.feedback-option{display:block;padding:14px;margin:8px 0;background:#FFF9F0;border:2px solid #FFE5E0;border-radius:10px;cursor:pointer;text-decoration:none;color:#6a5a4a;font-size:14px;transition:all 0.2s}
+.feedback-option:hover{background:#FFF0F0;border-color:#FFB5BA}
+
+/* ===== 打印样式 ===== */
+@media print{
+  .navbar,.page:not(.active),.modal-overlay,#btn-print,#btn-regenerate,#btn-feedback,.nav-right{display:none!important}
+  .page{max-width:100%;padding:0}
+  body{background:#fff;font-size:12px}
+  .result-header{background:#FFB5BA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .plan-table th{background:#FFB5BA!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .plan-table tr:nth-child(even) td{background:#FFF9F0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .amount-card{border:1px solid #ccc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== 移动端 ===== */
+@media(max-width:768px){
+  .navbar{padding:10px 12px}
+  .logo-text{font-size:16px}
+  .nav-link{font-size:12px;padding:4px 8px}
+  .page{padding:12px}
+  .hero-title{font-size:22px}
+  .hero-features{grid-template-columns:1fr}
+  .plan-table{font-size:10px}
+  .plan-table th,.plan-table td{padding:4px 2px}
+  .amount-row{grid-template-columns:repeat(2,1fr)}
+  .radio-group{flex-direction:column;gap:8px}
+  .allergy-item,.dislike-item{flex-direction:column}
+  .allergy-item select{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 导航栏 ===== -->
+<nav class="navbar">
+  <div class="nav-left" id="logo">
+    <div class="logo-icon">饭</div>
+    <span class="logo-text">小饭团辅食</span>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-link" data-page="page-home">首页</a>
+    <a href="#" class="nav-link" data-page="page-guide">使用说明</a>
+    <a href="#" class="nav-link" data-page="page-about">关于</a>
+    <span id="membership-status"></span>
+  </div>
+</nav>
+
+<!-- ===== 首页 ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1 class="hero-title">小饭团辅食</h1>
+    <p class="hero-subtitle">基于9个月实战喂养经验 + 权威指南，为宝宝生成个性化辅食搭配参考</p>
+    
+    <div class="hero-features">
+      <div class="feature-card">
+        <div class="feature-icon">🍼</div>
+        <div class="feature-title">个性化生成</div>
+        <div class="feature-desc">根据宝宝月龄、体重、奶量、过敏情况定制</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">过敏原检测</div>
+        <div class="feature-desc">蛋黄黑芝麻不同天、冲突食物自动排除</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">7天计划</div>
+        <div class="feature-desc">每天主食+蛋白质+蔬菜+水果+试敏安排</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <div class="feature-title">PDF下载</div>
+        <div class="feature-desc">可打印贴冰箱上，带水印和来源标注</div>
+      </div>
+    </div>
+    
+    <button class="btn btn-primary" id="btn-start" style="font-size:18px;padding:14px 40px">开始使用</button>
+  </div>
+</div>
+
+<!-- ===== 激活码页 ===== -->
+<div class="page" id="page-activate">
+  <div class="activate-box">
+    <h2>输入激活码</h2>
+    <p style="font-size:13px;color:#9a8a7a;margin-bottom:16px">在闲鱼拍下后，客服会发送激活码给您。输入激活码即可解锁对应会员权益。</p>
+    <input type="text" class="code-input" id="input-code" placeholder="请输入激活码，如 XFT-TRIAL-001">
+    <button class="btn btn-primary" id="btn-activate" style="width:100%">激活</button>
+    <div class="msg" id="activate-msg"></div>
+    
+    <table class="pricing-table">
+      <tr><th>项目</th><th>价格</th><th>说明</th></tr>
+      <tr><td>免费版</td><td>¥0</td><td>在线查看示例，不可生成</td></tr>
+      <tr><td>3次体验</td><td>¥1.99</td><td>3次AI定制辅食方案，极低门槛尝鲜</td></tr>
+      <tr><td>月会员</td><td>¥12.9/月</td><td>约每天4毛钱，心理无负担</td></tr>
+      <tr style="background:#FFF0E0"><td>季度会员 ⭐</td><td>¥29.9/季</td><td>折合¥9.9/月，省23%，主推款</td></tr>
+      <tr><td>半年会员</td><td>¥49.9/半年</td><td>折合¥8.3/月，省36%，锁定长期</td></tr>
+    </table>
+    
+    <div style="margin-top:16px;padding:12px;background:#FFF9F0;border-radius:8px;font-size:12px;color:#9a8a7a">
+      <b>分享拉新：</b>好友通过你的分享注册并付费，双方各得¥3优惠券（满¥12.9可用）。邀请3人付费，额外赠送1个月会员。不设上限，但优惠券不可叠加使用，免费月每年最多送3个。
+    </div>
+    
+    <div style="margin-top:12px;padding:8px;background:#FFF5E0;border-radius:8px;font-size:12px;color:#b8860b">
+      💡 好评晒图返¥1！在闲鱼确认收货后晒图好评，联系客服返还¥1。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 输入表单页 ===== -->
+<div class="page" id="page-input">
+  <form id="form-profile" onsubmit="return false">
+    
+    <!-- 基本信息 -->
+    <div class="form-section">
+      <h3>宝宝基本信息</h3>
+      
+      <div class="form-group">
+        <label class="form-label">宝宝出生日期 <span class="required">*</span></label>
+        <input type="date" class="form-input" id="input-birthdate" required>
+        <div class="age-display" id="age-display"></div>
+        <div class="form-hint">系统自动计算月龄和周数</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">体重（kg）<span class="required">*</span></label>
+        <input type="number" class="form-input" id="input-weight" min="3" max="30" step="0.1" placeholder="如：9.0" required>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">身高（cm）<span class="required">*</span></label>
+        <input type="number" class="form-input" id="input-height" min="40" max="120" step="0.1" placeholder="如：74" required>
+      </div>
+    </div>
+    
+    <!-- 喂养信息 -->
+    <div class="form-section">
+      <h3>喂养信息</h3>
+      
+      <div class="form-group">
+        <label class="form-label">喂养方式 <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="milkType" value="formula"> 奶粉</label>
+          <label class="radio-label"><input type="radio" name="milkType" value="breast"> 母乳</label>
+          <label class="radio-label"><input type="radio" name="milkType" value="mixed"> 混合喂养</label>
+        </div>
+      </div>
+      
+      <div class="form-group" id="milk-amount-group">
+        <label class="form-label">每日奶量（ml）</label>
+        <select class="form-select" id="input-milkAmount">
+          <option value="0">不确定</option>
+          <option value="400">400ml</option>
+          <option value="500">500ml</option>
+          <option value="600">600ml</option>
+          <option value="700">700ml</option>
+          <option value="800">800ml</option>
+          <option value="900">900ml</option>
+          <option value="1000">1000ml</option>
+        </select>
+        <div class="form-hint" id="milk-uncertain-hint" style="display:none;color:#e65100">
+          母乳奶量不确定时，系统将按体重估算（约150ml/kg）。辅食量请根据宝宝实际食量酌情增减，宝宝吃饱了或表现不吃了不要强喂。
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">喂食进度 <span class="required">*</span></label>
+        <select class="form-select" id="input-texture" required>
+          <option value="">请选择</option>
+          <option value="puree">泥状（6-7月龄）</option>
+          <option value="mashed">碎末状（8-9月龄）</option>
+          <option value="chunks">小颗粒/小块（10-12月龄）</option>
+        </select>
+        <div class="form-hint">宝宝目前吃的食物质地，决定推荐食物的处理方式</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">每日辅食餐次 <span class="required">*</span></label>
+        <select class="form-select" id="input-meals" required>
+          <option value="">请选择</option>
+          <option value="1">1顿/天</option>
+          <option value="2">2顿/天</option>
+          <option value="3">3顿/天</option>
+        </select>
+        <div class="form-hint" id="meals-hint" style="display:none;color:#E87A5D"></div>
+      </div>
+    </div>
+    
+    <!-- 已试敏食物 -->
+    <div class="form-section">
+      <h3>已试敏安全食物 <span class="required">*</span></h3>
+      <div class="form-hint" style="margin-bottom:10px;color:#e65100">请尽量填写完整，遗漏的食物会影响推荐准确性。没吃过的不用勾选，吃过的都要勾选。</div>
+      <div id="tested-foods"></div>
+    </div>
+    
+    <!-- 过敏食物 -->
+    <div class="form-section">
+      <h3>过敏食物</h3>
+      <div class="form-hint" style="margin-bottom:10px">宝宝对哪些食物过敏？如无过敏食物可不填。</div>
+      <div id="allergy-list"></div>
+      <button type="button" class="btn-add" id="btn-add-allergy">+ 添加过敏食物</button>
+    </div>
+    
+    <!-- 健康状况 -->
+    <div class="form-section">
+      <h3>宝宝健康状况</h3>
+      
+      <div class="form-group">
+        <label class="form-label">过敏体质 <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="allergyProne" value="yes"> 是</label>
+          <label class="radio-label"><input type="radio" name="allergyProne" value="no"> 否</label>
+          <label class="radio-label"><input type="radio" name="allergyProne" value="unknown"> 不知道</label>
+        </div>
+        <div class="form-hint">选择"是"或"不知道"的系统将按敏宝标准配置（排除高风险食物，试敏更保守）</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">肠胃情况 <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="digestion" value="good"> 好</label>
+          <label class="radio-label"><input type="radio" name="digestion" value="poor"> 不好</label>
+          <label class="radio-label"><input type="radio" name="digestion" value="unstable"> 时好时坏</label>
+        </div>
+        <div class="form-hint">肠胃不好的宝宝，系统会推荐更软烂的食物并适当减量</div>
+      </div>
+      
+      <div class="form-group">
+        <label class="form-label">当前健康状态 <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="healthStatus" value="healthy"> 健康</label>
+          <label class="radio-label"><input type="radio" name="healthStatus" value="sick"> 生病中</label>
+          <label class="radio-label"><input type="radio" name="healthStatus" value="recovering"> 病愈恢复期</label>
+        </div>
+        <div class="form-hint">生病中和病愈恢复期的宝宝有不同的辅食安排</div>
+      </div>
+    </div>
+    
+    <!-- 食物偏好 -->
+    <div class="form-section">
+      <h3>食物偏好（选填）</h3>
+      <div class="form-hint" style="margin-bottom:10px">宝宝明显不爱吃哪些食物？系统会推荐同营养的替代食材。</div>
+      <div id="dislike-list"></div>
+      <button type="button" class="btn-add" id="btn-add-dislike">+ 添加不爱吃的食物</button>
+    </div>
+    
+    <div style="text-align:center;padding:20px 0">
+      <button type="button" class="btn btn-primary" id="btn-generate" style="font-size:18px;padding:14px 40px">生成本周辅食计划</button>
+    </div>
+    
+    <div style="text-align:center;padding-bottom:20px">
+      <button type="button" class="btn btn-secondary" id="btn-reset-baby" style="font-size:13px;padding:8px 20px">重置宝宝信息（仅一次机会）</button>
+    </div>
+  </form>
+  
+  <!-- 食物列表（datalist） -->
+  <datalist id="food-list">
+    <option value="胡萝卜"><option value="土豆"><option value="南瓜"><option value="山药">
+    <option value="西蓝花"><option value="菠菜"><option value="油菜"><option value="白菜">
+    <option value="冬瓜"><option value="黄瓜"><option value="西葫芦"><option value="大头菜">
+    <option value="猪肉"><option value="鸡肉"><option value="牛肉"><option value="猪肝粉">
+    <option value="蛋黄"><option value="黑芝麻"><option value="苹果"><option value="香蕉">
+    <option value="梨"><option value="高铁米粉"><option value="小米粥"><option value="大米粥">
+    <option value="二米粥"><option value="芋头"><option value="莲藕"><option value="紫薯">
+  </datalist>
+</div>
+
+<!-- ===== 结果页 ===== -->
+<div class="page" id="page-result">
+  <div class="result-header">
+    <h2>小饭团辅食 · 本周辅食计划</h2>
+    <div id="result-baby-info" class="result-baby-info"></div>
+  </div>
+  
+  <div class="amount-row" id="result-daily-amount"></div>
+  
+  <div id="result-plan-table"></div>
+  
+  <div id="result-notes" style="margin-top:16px"></div>
+  
+  <div style="text-align:center;padding:20px 0;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="btn btn-primary" id="btn-print">下载PDF / 打印</button>
+    <button class="btn btn-secondary" id="btn-regenerate">重新生成</button>
+    <button class="btn btn-secondary" id="btn-feedback">反馈建议</button>
+  </div>
+</div>
+
+<!-- ===== 使用说明页 ===== -->
+<div class="page" id="page-guide">
+  <div class="guide-section">
+    <h3>作者寄语</h3>
+    <p>你好，我是小饭团的妈妈，一个9个月宝宝的家长。做这个工具是因为我自己踩过太多辅食的坑——不知道什么能吃、试敏怎么试、蛋黄和黑芝麻不能同天吃这种经验网上根本搜不到。</p>
+    <p>这个工具里所有食物推荐规则都来自我9个月的实战喂养经验和中国营养学会等权威指南，不是AI瞎编的。希望能帮到你。</p>
+  </div>
+  
+  <div class="guide-section">
+    <h3>怎么用</h3>
+    <ol>
+      <li><b>激活会员码：</b>在闲鱼拍下后获取激活码，输入后解锁对应权益</li>
+      <li><b>填写宝宝信息：</b>出生日期、体重身高、奶量、已试敏食物、过敏食物、健康状况等</li>
+      <li><b>生成辅食计划：</b>点击"生成本周辅食计划"，3秒出一份个性化7天辅食表</li>
+      <li><b>下载PDF：</b>付费会员可下载PDF，打印贴冰箱上（带"小饭团辅食"水印）</li>
+      <li><b>每周生成：</b>每周来生成一次新计划，系统自动追踪试敏进度</li>
+    </ol>
+  </div>
+  
+  <div class="guide-section">
+    <h3>核心亮点</h3>
+    <ul>
+      <li><b>过敏原搭配自动检测：</b>蛋黄和黑芝麻永远不会出现在同一天（过敏原负荷叠加，7/29实证确认）</li>
+      <li><b>个性化辅食量计算：</b>根据宝宝体重+奶量用热量公式算每日辅食克数，不是一刀切</li>
+      <li><b>奶量不确定也能用：</b>母乳奶量不确定时按体重估算，并提示酌情增减</li>
+      <li><b>食物偏好智能替代：</b>不爱吃的食物自动找同营养替代食材</li>
+      <li><b>健康状态调整：</b>生病/病愈恢复期有不同的辅食安排</li>
+      <li><b>权威来源标注：</b>所有推荐基于中国营养学会指南等权威来源</li>
+    </ul>
+  </div>
+  
+  <div class="guide-section">
+    <h3>会员机制</h3>
+    <table class="pricing-table">
+      <tr><th>项目</th><th>价格</th><th>权益</th></tr>
+      <tr><td>免费版</td><td>¥0</td><td>查看示例，不可生成计划</td></tr>
+      <tr><td>3次体验</td><td>¥1.99</td><td>3次生成，在线查看，不可下载PDF</td></tr>
+      <tr><td>月会员</td><td>¥12.9/月</td><td>无限生成 + PDF下载</td></tr>
+      <tr><td>季度会员 ⭐</td><td>¥29.9/季</td><td>无限生成 + PDF下载（主推）</td></tr>
+      <tr><td>半年会员</td><td>¥49.9/半年</td><td>无限生成 + PDF下载 + 最优惠</td></tr>
+    </table>
+    <p style="margin-top:12px;font-size:13px;color:#9a8a7a">分享拉新：好友通过你的分享付费，双方各得¥3优惠券。邀请3人付费额外送1个月会员。优惠券不可叠加，免费月每年最多送3个。</p>
+  </div>
+  
+  <div class="guide-section">
+    <h3>防共享说明</h3>
+    <ul>
+      <li>一个激活码绑定一个宝宝档案</li>
+      <li>宝宝信息只能重置一次（防止多人共用一个会员账号）</li>
+      <li>重置时系统会弹出提醒，确认后才执行</li>
+      <li>重置后重置按钮将变为不可点击状态</li>
+    </ul>
+  </div>
+  
+  <div class="guide-section">
+    <h3>免责声明</h3>
+    <p style="font-size:13px;color:#9a8a7a">本工具基于中国营养学会《中国居民膳食指南》及9个月实战喂养经验生成辅食搭配参考。每个宝宝发育进度、消化能力、过敏情况不同，本计划为通用参考，不替代专业医疗建议。如宝宝有特殊健康状况，请遵医嘱。家长应根据宝宝实际反应灵活调整。食物试敏结果因人而异，本工具的推荐基于常见情况，不能保证适用于所有宝宝。使用本工具即表示您理解并同意以上声明。</p>
+  </div>
+</div>
+
+<!-- ===== 关于页 ===== -->
+<div class="page" id="page-about">
+  <div class="guide-section">
+    <h3>权威来源</h3>
+    <ul>
+      <li><b>中国营养学会《中国居民膳食指南(2022)》</b>：7-24月龄婴幼儿喂养指南。7-9月龄肉禽鱼≥25g/天、蛋黄≥1个/天、奶量≥600ml/天</li>
+      <li><b>国家卫健委《婴幼儿喂养健康教育核心信息》</b>：每次只加一种新食物，2-3日适应后再加另一种</li>
+      <li><b>WS/T 579-2017《0-5岁儿童睡眠卫生指南》</b>：喂养时间与作息同步</li>
+      <li><b>GB 7718-2025八大致敏原清单</b>：大豆（豆腐）为强制标注过敏原</li>
+      <li><b>WHO《婴幼儿喂养全球策略》</b>：6月龄起添加辅食，继续母乳喂养至2岁或以上</li>
+    </ul>
+  </div>
+  
+  <div class="guide-section">
+    <h3>个人实证经验</h3>
+    <ul>
+      <li>面粉过敏（四次确认：爷爷农场3次+小皮面条1次）</li>
+      <li>黑芝麻+蛋黄过敏原负荷叠加（7/29确认：单独吃都安全，同吃触发过敏）</li>
+      <li>母乳传递过敏（7/31确认：宝妈吃鱿鱼丝→喂奶→宝宝过敏）</li>
+      <li>脾胃优先原则：6月龄可加辅食，但为宝宝脾胃着想拖到7月龄才加</li>
+      <li>肉量渐进：4g→30g（6周），每周+4-5g，第5周达到指南最低值25g</li>
+    </ul>
+  </div>
+  
+  <div class="guide-section">
+    <h3>反馈与建议</h3>
+    <p>如果您有任何问题、建议或反馈，欢迎通过以下方式联系：</p>
+    <div style="margin-top:12px">
+      <a class="feedback-option" href="#" id="btn-feedback-about">
+        📝 提交反馈建议
+      </a>
+      <a class="feedback-option" href="#">
+        💬 联系作者（微信客服）
+      </a>
+    </div>
+  </div>
+  
+  <div class="guide-section" style="text-align:center">
+    <p style="font-size:12px;color:#bbb">小饭团辅食 v1.0 | 个性化辅食搭配参考工具</p>
+    <p style="font-size:12px;color:#bbb;margin-top:4px">工具生成，仅供参考，宝宝具体情况可以具体分析调整</p>
+  </div>
+</div>
+
+<!-- ===== 反馈弹窗 ===== -->
+<div class="modal-overlay" id="feedback-modal">
+  <div class="modal-box">
+    <h3>反馈与建议</h3>
+    <a class="feedback-option" href="#">📝 填写反馈问卷（腾讯问卷）</a>
+    <a class="feedback-option" href="#">💬 联系作者（微信客服）</a>
+    <button class="btn btn-secondary" id="btn-close-feedback" style="margin-top:12px">关闭</button>
+  </div>
+</div>
+
+<!-- ===== 脚本 ===== -->
+<script src="foodData.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
