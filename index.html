@@ -78,10 +78,34 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
 .testing-tag{font-size:10px;background:#FFE5B4;padding:1px 5px;border-radius:4px;color:#b8860b}
 
 /* 过敏/偏好动态项 */
-.allergy-item,.dislike-item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.allergy-item,.dislike-item{display:flex;gap:8px;margin-bottom:8px;align-items:center;position:relative}
 .allergy-item input,.dislike-item input{flex:1}
 .allergy-item select{width:120px}
 .btn-remove{padding:6px 10px;background:#FFB5BA;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;white-space:nowrap}
+
+/* 食物自动联想 */
+.food-input-wrap{position:relative;flex:1;display:block}
+.food-input-wrap input{width:100%}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #FFB5BA;border-radius:8px;box-shadow:0 4px 12px rgba(255,181,186,0.2);z-index:50;max-height:180px;overflow-y:auto;display:none;margin-top:2px}
+.autocomplete-item{padding:10px 12px;font-size:13px;color:#6a5a4a;cursor:pointer;border-bottom:1px solid #FFF0F0}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item:hover,.autocomplete-item.active{background:#FFF0F0}
+.autocomplete-item .food-main{font-weight:600;color:#E87A5D}
+.autocomplete-item .food-meta{font-size:11px;color:#9a8a7a;margin-left:6px}
+
+/* 食物分析 */
+.food-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.food-analysis-card{background:#fff;border-radius:10px;padding:14px;border:2px solid #FFE5E0}
+.food-analysis-card h5{color:#E87A5D;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.food-analysis-card .food-tag{display:inline-block;padding:3px 8px;background:#FFF9F0;border-radius:4px;font-size:12px;color:#6a5a4a;margin:3px}
+.food-analysis-card.safe{border-color:#B5E5BA}
+.food-analysis-card.safe h5{color:#2e7d32}
+.food-analysis-card.test{border-color:#FFE5B4}
+.food-analysis-card.test h5{color:#b8860b}
+.food-analysis-card.delay{border-color:#B5D8F5}
+.food-analysis-card.delay h5{color:#1565C0}
+.food-analysis-card.avoid{border-color:#FFB5BA}
+.food-analysis-card.avoid h5{color:#c62828}
 .btn-add{padding:8px 16px;background:#FFE5B4;color:#8a6a3a;border:none;border-radius:8px;cursor:pointer;font-size:13px}
 .btn-add:hover{background:#FFD99A}
 
@@ -121,6 +145,17 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
 .membership-badge.monthly{background:#B5D8F5;color:#1565C0}
 .membership-badge.quarterly{background:#B5E5BA;color:#2e7d32}
 .membership-badge.halfyear{background:#D5B5E5;color:#6A1B9A}
+
+/* ===== 升级会员页 ===== */
+.pricing-card{background:#fff;border:2px solid #FFE5E0;border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s}
+.pricing-card:hover{border-color:#FFB5BA;transform:translateY(-2px)}
+.pricing-card.selected{border-color:#E87A5D;background:#FFF0F0;box-shadow:0 4px 12px rgba(232,122,93,0.15)}
+.pricing-card .pricing-name{font-size:14px;font-weight:600;color:#E87A5D;margin-bottom:8px}
+.pricing-card .pricing-price{font-size:24px;font-weight:700;color:#E87A5D;margin-bottom:8px}
+.pricing-card .pricing-desc{font-size:11px;color:#9a8a7a;line-height:1.5}
+
+.coupon-success{color:#2e7d32}
+.coupon-error{color:#c62828}
 
 /* ===== 使用说明页 ===== */
 .guide-section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0}
@@ -175,6 +210,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   <div class="nav-right">
     <a href="#" class="nav-link" data-page="page-home">首页</a>
     <a href="#" class="nav-link" data-page="page-guide">使用说明</a>
+    <a href="#" class="nav-link" data-page="page-upgrade">升级会员</a>
     <a href="#" class="nav-link" data-page="page-about">关于</a>
     <span id="membership-status"></span>
   </div>
@@ -237,6 +273,92 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     
     <div style="margin-top:12px;padding:8px;background:#FFF5E0;border-radius:8px;font-size:12px;color:#b8860b">
       💡 好评晒图返¥1！在闲鱼确认收货后晒图好评，联系客服返还¥1。
+    </div>
+    <div style="margin-top:20px;text-align:center">
+      <button class="btn btn-primary" id="btn-goto-upgrade" style="width:100%;font-size:16px">去升级会员</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 升级会员页 ===== -->
+<div class="page" id="page-upgrade">
+  <div class="activate-box">
+    <h2>升级会员</h2>
+    <p style="font-size:13px;color:#9a8a7a;margin-bottom:16px">选择适合自己的会员时长，扫码加微信转账，秒发激活码。</p>
+
+    <!-- 会员选择 -->
+    <div class="form-section" style="border:none;padding:0;margin-bottom:20px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px">
+        <div class="pricing-card" data-type="trial" data-price="1.99" onclick="selectPricing(this)">
+          <div class="pricing-name">3次体验</div>
+          <div class="pricing-price">¥1.99</div>
+          <div class="pricing-desc">3次生成<br>在线查看<br>不可下载PDF</div>
+        </div>
+        <div class="pricing-card" data-type="monthly" data-price="12.9" onclick="selectPricing(this)">
+          <div class="pricing-name">月会员</div>
+          <div class="pricing-price">¥12.9</div>
+          <div class="pricing-desc">30天无限生成<br>PDF下载<br>约每天4毛钱</div>
+        </div>
+        <div class="pricing-card selected" data-type="quarterly" data-price="29.9" onclick="selectPricing(this)">
+          <div class="pricing-name">季度会员 ⭐</div>
+          <div class="pricing-price">¥29.9</div>
+          <div class="pricing-desc">90天无限生成<br>PDF下载<br>折合¥9.9/月</div>
+        </div>
+        <div class="pricing-card" data-type="halfyear" data-price="49.9" onclick="selectPricing(this)">
+          <div class="pricing-name">半年会员</div>
+          <div class="pricing-price">¥49.9</div>
+          <div class="pricing-desc">180天无限生成<br>PDF下载<br>折合¥8.3/月</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 优惠券 -->
+    <div class="form-section" style="margin-bottom:16px">
+      <label class="form-label">优惠券码（选填）</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" class="form-input" id="input-coupon" placeholder="如有优惠券码，在此输入" style="flex:1;text-transform:uppercase">
+        <button type="button" class="btn btn-secondary" id="btn-apply-coupon" style="padding:10px 20px">使用</button>
+      </div>
+      <div id="coupon-msg" style="margin-top:6px;font-size:12px;display:none"></div>
+    </div>
+
+    <!-- 应付金额 -->
+    <div style="background:#FFF0F0;border-radius:12px;padding:16px;text-align:center;margin-bottom:16px">
+      <div style="font-size:13px;color:#9a8a7a;margin-bottom:4px">应付金额</div>
+      <div style="font-size:32px;font-weight:700;color:#E87A5D">¥<span id="final-price">29.9</span></div>
+      <div id="original-price-line" style="font-size:12px;color:#bbb;text-decoration:line-through;display:none">原价 ¥<span id="original-price">29.9</span></div>
+    </div>
+
+    <!-- 支付说明 -->
+    <div style="background:#fff;border:2px dashed #FFB5BA;border-radius:12px;padding:16px;text-align:center;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:600;color:#E87A5D;margin-bottom:8px">1. 长按二维码，加微信好友</div>
+      <img src="wechat-qr.jpg" alt="微信二维码" style="max-width:200px;width:80%;border-radius:8px;margin:8px auto;display:block;box-shadow:0 4px 12px rgba(0,0,0,0.08)">
+      <div style="font-size:12px;color:#9a8a7a">微信号：nuannuan0921（暖暖）</div>
+    </div>
+
+    <div style="background:#FFF9F0;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:600;color:#E87A5D;margin-bottom:8px">2. 转账对应金额，备注会员类型</div>
+      <div style="font-size:13px;color:#6a5a4a;line-height:1.8">
+        <p>✅ 转账金额：<b id="pay-amount">¥29.9</b></p>
+        <p>✅ 转账备注：<b id="pay-memo">季度会员</b></p>
+        <p>✅ 付款后发送消息"已付款+备注"，30秒内发激活码</p>
+      </div>
+    </div>
+
+    <div style="background:#F0F8FF;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:600;color:#1565C0;margin-bottom:8px">3. 输入激活码，立即使用</div>
+      <div style="font-size:13px;color:#6a5a4a;line-height:1.8">
+        <p>收到激活码后，点击下方按钮去激活：</p>
+        <button type="button" class="btn btn-primary" id="btn-goto-activate-from-upgrade" style="width:100%;margin-top:8px">去输入激活码</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;padding:12px;background:#FFF5E0;border-radius:8px;font-size:12px;color:#b8860b">
+      💡 好评晒图返¥1！在闲鱼确认收货后晒图好评，联系客服返还¥1。
+    </div>
+
+    <div style="margin-top:16px;padding:12px;background:#FFF9F0;border-radius:8px;font-size:12px;color:#9a8a7a">
+      <b>分享拉新奖励：</b>好友通过你的分享注册并付费，双方各得¥3优惠券（满¥12.9可用）。邀请3人付费额外赠送1个月会员。
     </div>
   </div>
 </div>
@@ -323,7 +445,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     <!-- 已试敏食物 -->
     <div class="form-section">
       <h3>已试敏安全食物</h3>
-      <div class="form-hint" style="margin-bottom:10px;color:#e65100">请填写宝宝已经试敏成功的安全食物，吃过的都填上。没吃过的不用填，一种没吃过也可以不填。</div>
+      <div class="form-hint" style="margin-bottom:10px;color:#e65100">请填写宝宝已经试敏成功的安全食物，吃过的都填上。没吃过的不用填，一种没吃过也可以不填。输入时会有联想提示，也可以直接填你家宝宝吃过的任何食物。</div>
       <div id="tested-list"></div>
       <button type="button" class="btn-add" id="btn-add-tested">+ 添加已试敏食物</button>
     </div>
@@ -331,7 +453,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     <!-- 过敏食物 -->
     <div class="form-section">
       <h3>过敏食物</h3>
-      <div class="form-hint" style="margin-bottom:10px">宝宝对哪些食物过敏？如无过敏食物可不填。</div>
+      <div class="form-hint" style="margin-bottom:10px">宝宝对哪些食物过敏？如无过敏食物可不填。输入时会有联想提示。</div>
       <div id="allergy-list"></div>
       <button type="button" class="btn-add" id="btn-add-allergy">+ 添加过敏食物</button>
     </div>
@@ -374,7 +496,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     <!-- 食物偏好 -->
     <div class="form-section">
       <h3>食物偏好（选填）</h3>
-      <div class="form-hint" style="margin-bottom:10px">宝宝明显不爱吃哪些食物？系统会推荐同营养的替代食材。</div>
+      <div class="form-hint" style="margin-bottom:10px">宝宝明显不爱吃哪些食物？系统会推荐同营养的替代食材。输入时会有联想提示。</div>
       <div id="dislike-list"></div>
       <button type="button" class="btn-add" id="btn-add-dislike">+ 添加不爱吃的食物</button>
     </div>
@@ -388,16 +510,6 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
     </div>
   </form>
   
-  <!-- 食物列表（datalist） -->
-  <datalist id="food-list">
-    <option value="胡萝卜"><option value="土豆"><option value="南瓜"><option value="山药">
-    <option value="西蓝花"><option value="菠菜"><option value="油菜"><option value="白菜">
-    <option value="冬瓜"><option value="黄瓜"><option value="西葫芦"><option value="大头菜">
-    <option value="猪肉"><option value="鸡肉"><option value="牛肉"><option value="猪肝粉">
-    <option value="蛋黄"><option value="黑芝麻"><option value="苹果"><option value="香蕉">
-    <option value="梨"><option value="高铁米粉"><option value="小米粥"><option value="大米粥">
-    <option value="二米粥"><option value="芋头"><option value="莲藕"><option value="紫薯">
-  </datalist>
 </div>
 
 <!-- ===== 结果页 ===== -->
@@ -410,6 +522,8 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
   <div class="amount-row" id="result-daily-amount"></div>
   
   <div id="result-plan-table"></div>
+  
+  <div id="unknown-food-notice" style="display:none"></div>
   
   <div id="result-notes" style="margin-top:16px"></div>
   
@@ -525,16 +639,111 @@ body{font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",sans-serif;bac
 
 <!-- ===== 反馈弹窗 ===== -->
 <div class="modal-overlay" id="feedback-modal">
-  <div class="modal-box">
-    <h3>反馈与建议</h3>
-    <a class="feedback-option" href="#">📝 填写反馈问卷（腾讯问卷）</a>
-    <a class="feedback-option" href="#">💬 联系作者（微信客服）</a>
-    <button class="btn btn-secondary" id="btn-close-feedback" style="margin-top:12px">关闭</button>
+  <div class="modal-box" style="max-width:460px;text-align:left">
+    <h3 style="text-align:center">反馈与建议</h3>
+    
+    <!-- 反馈表单区 -->
+    <div id="feedback-form-area">
+      <div class="form-group">
+        <label class="form-label">食物名称</label>
+        <input type="text" class="form-input" id="feedback-food-name" placeholder="如：折耳根（多个食物用顿号分隔）">
+      </div>
+      <div class="form-group">
+        <label class="form-label">食物类别（选填）</label>
+        <select class="form-select" id="feedback-food-category">
+          <option value="">不确定</option>
+          <option value="蔬菜">蔬菜</option>
+          <option value="根茎类">根茎类</option>
+          <option value="水果">水果</option>
+          <option value="主食">主食</option>
+          <option value="蛋白质肉类">蛋白质肉类</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">宝宝月龄</label>
+        <input type="text" class="form-input" id="feedback-baby-age" placeholder="如：9个月">
+      </div>
+      <div class="form-group">
+        <label class="form-label">补充说明（选填）</label>
+        <textarea class="form-input" id="feedback-notes" rows="3" placeholder="如：宝宝吃了没有过敏，做法是蒸泥..." style="resize:vertical"></textarea>
+      </div>
+      <button class="btn btn-primary" id="btn-submit-feedback" style="width:100%;margin-top:8px">提交反馈</button>
+      <p style="font-size:11px;color:#bbb;text-align:center;margin-top:8px">提交后会跳转问卷页面完成提交，您的反馈帮助完善食物库</p>
+    </div>
+    
+    <!-- 快捷链接区 -->
+    <div id="feedback-link-area" style="display:none">
+      <a class="feedback-option" href="#" id="link-survey">📝 填写反馈问卷</a>
+      <a class="feedback-option" href="#" id="link-wechat">💬 联系作者（微信客服）</a>
+    </div>
+    
+    <button class="btn btn-secondary" id="btn-close-feedback" style="margin-top:12px;width:100%">关闭</button>
   </div>
 </div>
 
 <!-- ===== 脚本 ===== -->
 <script src="foodData.js"></script>
 <script src="app.js"></script>
+<script>
+// 隐藏管理页面：URL加#admin访问
+if (window.location.hash === '#admin') {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  var adminDiv = document.createElement('div');
+  adminDiv.className = 'page active';
+  adminDiv.style.maxWidth = '900px';
+  adminDiv.style.margin = '0 auto';
+  adminDiv.style.padding = '20px';
+  adminDiv.innerHTML = '<h2 style="color:#E87A5D;margin-bottom:16px">管理后台 - 反馈收集</h2>';
+  
+  // 未知食物
+  var unknown = JSON.parse(localStorage.getItem('xft_unknown_foods') || '[]');
+  var feedback = JSON.parse(localStorage.getItem('xft_feedback_list') || '[]');
+  
+  adminDiv.innerHTML += '<div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0">' +
+    '<h3 style="color:#E87A5D;margin-bottom:10px">未知食物记录（' + unknown.length + '条）</h3>';
+  if (unknown.length === 0) {
+    adminDiv.innerHTML += '<p style="color:#bbb">暂无记录</p>';
+  } else {
+    adminDiv.innerHTML += '<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">食物名称</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">类型</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">时间</th></tr>';
+    unknown.forEach(function(item) {
+      adminDiv.innerHTML += '<tr><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + item.name + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.type === 'tested' ? '已试敏' : '过敏') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + new Date(item.time).toLocaleString() + '</td></tr>';
+    });
+    adminDiv.innerHTML += '</table>';
+  }
+  adminDiv.innerHTML += '</div>';
+  
+  // 反馈表单
+  adminDiv.innerHTML += '<div style="background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #FFE5E0">' +
+    '<h3 style="color:#E87A5D;margin-bottom:10px">反馈提交记录（' + feedback.length + '条）</h3>';
+  if (feedback.length === 0) {
+    adminDiv.innerHTML += '<p style="color:#bbb">暂无记录</p>';
+  } else {
+    adminDiv.innerHTML += '<table style="width:100%;font-size:13px;border-collapse:collapse"><tr><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">食物</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">类别</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">月龄</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">说明</th><th style="text-align:left;padding:8px;border-bottom:2px solid #FFB5BA">时间</th></tr>';
+    feedback.forEach(function(item) {
+      adminDiv.innerHTML += '<tr><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + item.foodName + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.category || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.babyAge || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + (item.notes || '-') + '</td><td style="padding:8px;border-bottom:1px solid #FFE5E0">' + new Date(item.time).toLocaleString() + '</td></tr>';
+    });
+    adminDiv.innerHTML += '</table>';
+  }
+  adminDiv.innerHTML += '</div>';
+  
+  // 导出按钮
+  adminDiv.innerHTML += '<button onclick="exportFeedback()" style="padding:10px 20px;background:#FFB5BA;color:#fff;border:none;border-radius:8px;cursor:pointer">导出全部反馈（JSON）</button>';
+  
+  document.body.insertBefore(adminDiv, document.querySelector('script'));
+  
+  window.exportFeedback = function() {
+    var data = {
+      unknownFoods: JSON.parse(localStorage.getItem('xft_unknown_foods') || '[]'),
+      feedback: JSON.parse(localStorage.getItem('xft_feedback_list') || '[]')
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'xiaofantuan_feedback_' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+  };
+}
+</script>
 </body>
 </html>
