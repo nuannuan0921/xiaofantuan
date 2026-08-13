@@ -1,10 +1,18 @@
 // ===== 小饭团辅食 - 核心逻辑 =====
 
+// ===== 产品上线福利期配置 =====
+// 福利期内全免费：无需激活码即可无限生成 + 下载PDF
+// 福利期结束后：把 PROMO_FREE 改为 false 即恢复收费模式（会员机制和价格已保留）
+const PROMO_FREE = true;
+const SITE_URL = 'https://nuannuan0921.github.io/xiaofantuan/';
+const WATERMARK_TEXT = '小饭团辅食 | ' + SITE_URL;
+const PROMO_NOTE = '产品上线福利期，宝妈免费';
+
 // ===== 全局状态 =====
 let appState = {
   activated: false,
   membership: 'free',
-  freeGenerationsLeft: 1,
+  freeGenerationsLeft: -1,  // -1 = 无限次（福利期全免费）
   babyProfile: null,
   hasReset: false,
   generationsUsed: 0
@@ -576,6 +584,10 @@ function loadState() {
     }
     localStorage.setItem('xft_version', '1.1');
   }
+  // 福利期：强制无限次免费生成
+  if (PROMO_FREE) {
+    appState.freeGenerationsLeft = -1;
+  }
   saveState();
 }
 
@@ -750,9 +762,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // 开始使用
+  // 开始使用（福利期内直接进入）
   document.getElementById('btn-start').addEventListener('click', function() {
-    if (!appState.activated && appState.freeGenerationsLeft === 0) {
+    if (!PROMO_FREE && !appState.activated && appState.freeGenerationsLeft === 0) {
       showPage('page-upgrade');
       updatePricingDisplay();
       return;
@@ -841,7 +853,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const profile = collectProfile();
     if (!profile) return;
 
-    if (appState.freeGenerationsLeft === 0 && (appState.membership === 'free' || appState.membership === 'trial')) {
+    if (!PROMO_FREE && appState.freeGenerationsLeft === 0 && (appState.membership === 'free' || appState.membership === 'trial')) {
       document.getElementById('upgrade-modal').style.display = 'flex';
       return;
     }
@@ -875,7 +887,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (promptEl) promptEl.style.display = 'none';
     }
 
-    if (appState.freeGenerationsLeft > 0) {
+    if (!PROMO_FREE && appState.freeGenerationsLeft > 0) {
       appState.freeGenerationsLeft--;
     }
     appState.generationsUsed++;
@@ -886,9 +898,9 @@ document.addEventListener('DOMContentLoaded', function() {
     showPage('page-result');
   });
 
-  // PDF打印
+  // PDF打印（福利期内全免费开放）
   document.getElementById('btn-print').addEventListener('click', function() {
-    if (appState.membership === 'free') {
+    if (!PROMO_FREE && appState.membership === 'free') {
       alert('下载PDF为付费会员专属功能，升级会员后即可下载');
       showPage('page-upgrade');
       updatePricingDisplay();
@@ -1054,7 +1066,16 @@ function renderPlan(plan, profile) {
   });
 
   tableHtml += '</tbody></table>';
-  document.getElementById('result-plan-table').innerHTML = tableHtml;
+
+  // 7天计划表 3处水印（均含 小饭团辅食+网址，不遮挡表格内容）
+  const wm = WATERMARK_TEXT;
+  document.getElementById('result-plan-table').innerHTML =
+    '<div class="wm-top">' + wm + '</div>' +
+    '<div class="wm-wrap">' +
+      '<div class="wm-diag">' + wm + ' · ' + wm + ' · ' + wm + '</div>' +
+      tableHtml +
+    '</div>' +
+    '<div class="wm-bottom">' + wm + '</div>';
 
   // 备注
   let notesHtml = '<ul class="notes-list">';
@@ -1123,14 +1144,14 @@ function renderPlan(plan, profile) {
   // 免责声明
   notesHtml += '<div class="disclaimer">' + DISCLAIMER + '</div>';
 
-  // 水印
-  notesHtml += '<div class="watermark">小饭团辅食 | 个性化辅食搭配参考</div>';
+  // 水印（含网址）
+  notesHtml += '<div class="watermark">' + WATERMARK_TEXT + '</div>';
 
   document.getElementById('result-notes').innerHTML = notesHtml;
 
   // PDF按钮状态
   const printBtn = document.getElementById('btn-print');
-  if (appState.membership === 'free') {
+  if (!PROMO_FREE && appState.membership === 'free') {
     printBtn.textContent = '下载PDF（付费会员专属）';
     printBtn.classList.add('btn-locked');
   } else {
@@ -1143,6 +1164,12 @@ function renderPlan(plan, profile) {
 function updateMembershipDisplay() {
   const el = document.getElementById('membership-status');
   if (!el) return;
+
+  // 福利期：显示免费畅用
+  if (PROMO_FREE) {
+    el.innerHTML = '<span class="membership-badge promo">福利期免费畅用</span>';
+    return;
+  }
 
   if (!appState.activated) {
     if (appState.freeGenerationsLeft > 0) {
@@ -1166,6 +1193,11 @@ function updateMembershipDisplay() {
 function updateHomeDisplay() {
   const homeBtn = document.getElementById('btn-start');
   if (!homeBtn) return;
+  // 福利期：免费畅用
+  if (PROMO_FREE) {
+    homeBtn.textContent = appState.babyProfile ? '生成辅食计划' : '填写宝宝信息';
+    return;
+  }
   if (!appState.activated) {
     if (appState.freeGenerationsLeft > 0) {
       homeBtn.textContent = '免费生成辅食计划（剩余' + appState.freeGenerationsLeft + '次）';
